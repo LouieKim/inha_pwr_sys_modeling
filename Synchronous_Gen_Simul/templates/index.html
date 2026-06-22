@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Infinite Bus Simulation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>One Infinite Bus Simulation <small>동기발전기 1기 무한모선 · 시뮬레이션코드.txt 포팅</small></h1>
+  <div id="badge" class="badge">대기</div>
+</header>
+
+<div class="layout">
+  <aside class="panel controls">
+    <h2>파라미터 (Per Unit)</h2>
+
+    <fieldset><legend>발전기</legend><div class="grid2">
+      <label>Ra<input type="number" step="0.001" id="Ra"></label>
+      <label>Ll<input type="number" step="0.01" id="Ll"></label>
+      <label>Lad<input type="number" step="0.01" id="Lad"></label>
+      <label>Laq<input type="number" step="0.01" id="Laq"></label>
+      <label>R1d<input type="number" step="0.01" id="R1d"></label>
+      <label>L1d<input type="number" step="0.01" id="L1d"></label>
+      <label>Rfd<input type="number" step="0.0001" id="Rfd"></label>
+      <label>Lfd<input type="number" step="0.01" id="Lfd"></label>
+      <label>L1q<input type="number" step="0.01" id="L1q"></label>
+      <label>R1q<input type="number" step="0.001" id="R1q"></label>
+      <label>L2q<input type="number" step="0.01" id="L2q"></label>
+      <label>R2q<input type="number" step="0.01" id="R2q"></label>
+      <label>H<input type="number" step="0.1" id="H"></label>
+      <label>KD<input type="number" step="0.1" id="KD"></label>
+    </div></fieldset>
+
+    <fieldset><legend>송전선 / 운전조건</legend><div class="grid2">
+      <label>Rt1<input type="number" step="0.01" id="Rt1"></label>
+      <label>Xt1<input type="number" step="0.01" id="Xt1"></label>
+      <label>Rt2<input type="number" step="0.01" id="Rt2"></label>
+      <label>Xt2<input type="number" step="0.01" id="Xt2"></label>
+      <label>Pg<input type="number" step="0.01" id="Pg"></label>
+      <label>Qg<input type="number" step="0.001" id="Qg"></label>
+      <label>Et<input type="number" step="0.01" id="Et"></label>
+      <label>β(deg)<input type="number" step="0.01" id="Beta_deg"></label>
+      <label>총시간(s)<input type="number" step="1" id="sec"></label>
+    </div></fieldset>
+
+    <fieldset><legend>고장 (Fault)</legend>
+      <label class="chk"><input type="checkbox" id="fault_on"> 고장 인가</label>
+      <div class="grid2">
+        <label>발생시각(s)<input type="number" step="0.1" id="FaultStart"></label>
+        <label>지속(cycle)<input type="number" step="1" id="FaultPeriod"></label>
+        <label>위치 a<input type="number" step="0.1" id="a"></label>
+        <label>Tm 배율<input type="number" step="0.05" id="Tm_factor"></label>
+        <label>Efd 배율<input type="number" step="0.05" id="Efd_factor"></label>
+      </div>
+      <p class="hint">선로를 a로 보고 1/a 지점 지락(a=2: 중앙). Tm/Efd 배율은 고장 시점 적용(원본 주석부 대응, 1.0=변화없음).</p>
+    </fieldset>
+
+    <button id="run">▶ 시뮬레이션 실행</button>
+    <div id="diag" class="diag"></div>
+  </aside>
+
+  <main class="panel charts">
+    <h2>시간영역 응답 (Delta, W, Te, Et, P, Q)</h2>
+    <div class="chart-grid">
+      <div class="chart-box"><canvas id="c_Delta"></canvas></div>
+      <div class="chart-box"><canvas id="c_W"></canvas></div>
+      <div class="chart-box"><canvas id="c_Te"></canvas></div>
+      <div class="chart-box"><canvas id="c_Et"></canvas></div>
+      <div class="chart-box"><canvas id="c_P"></canvas></div>
+      <div class="chart-box"><canvas id="c_Q"></canvas></div>
+    </div>
+  </main>
+</div>
+
+<footer>상세모델(전기 6상태 + 기계 2상태) · RK4 · Ts = 1/60/64 s · 시뮬레이션코드.txt 1:1 포팅</footer>
+
+<script>const DEFAULTS = {{ defaults|tojson }};</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

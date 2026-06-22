@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>동기발전기 1기 무한모선 과도안정도 시뮬레이션</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>동기발전기 동적 시뮬레이션 <small>1기 무한모선 · 과도안정도(Transient Stability)</small></h1>
+  <div id="status-badge" class="badge">대기</div>
+</header>
+
+<!-- ============ 블록 다이어그램 ============ -->
+<section class="panel">
+  <h2>Main Flow for Dynamic Simulation</h2>
+  <div id="diagram-wrap">
+  <svg id="diagram" viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 Z" fill="#1f2d3d"/>
+      </marker>
+    </defs>
+    <!-- 블록들 -->
+    <g class="blk" id="blk-gen">
+      <rect x="170" y="90" width="130" height="56" rx="6"/>
+      <text x="235" y="113">Synchronous</text><text x="235" y="131">Generator</text>
+    </g>
+    <g class="blk" id="blk-convd">
+      <rect x="380" y="90" width="120" height="56" rx="6"/>
+      <text x="440" y="115">Conversion</text><text x="440" y="133">δ</text>
+    </g>
+    <g class="blk" id="blk-net">
+      <rect x="600" y="90" width="120" height="56" rx="6"/>
+      <text x="660" y="123">Network</text>
+    </g>
+    <g class="blk" id="blk-exc">
+      <rect x="300" y="200" width="130" height="50" rx="6"/>
+      <text x="365" y="220">Excitation</text><text x="365" y="237">System</text>
+    </g>
+    <g class="blk" id="blk-conv">
+      <rect x="60" y="200" width="100" height="50" rx="6"/>
+      <text x="110" y="230">conversion</text>
+    </g>
+    <!-- Tm 입력 -->
+    <line x1="235" y1="55" x2="235" y2="90" marker-end="url(#arr)"/>
+    <text x="235" y="48" class="sig">T_m</text>
+    <!-- gen -> convd : i_d i_q -->
+    <line x1="300" y1="118" x2="380" y2="118" marker-end="url(#arr)"/>
+    <text x="340" y="108" class="sig">i_d i_q</text>
+    <!-- convd -> net : i_D i_Q -->
+    <line x1="500" y1="110" x2="600" y2="110" marker-end="url(#arr)"/>
+    <text x="550" y="100" class="sig">i_D i_Q</text>
+    <!-- net -> convd : e_D e_Q -->
+    <line x1="600" y1="130" x2="500" y2="130" marker-end="url(#arr)"/>
+    <text x="550" y="146" class="sig">e_D e_Q</text>
+    <!-- convd -> gen : e_d e_q (피드백) -->
+    <line x1="440" y1="146" x2="440" y2="175" />
+    <line x1="440" y1="175" x2="235" y2="175" />
+    <line x1="235" y1="175" x2="235" y2="146" marker-end="url(#arr)"/>
+    <text x="360" y="170" class="sig">e_d e_q</text>
+    <!-- Fault 표시 -->
+    <g id="fault-mark">
+      <path d="M690,55 L678,80 L690,76 L682,98" />
+      <text x="700" y="66" class="fault-txt">Fault</text>
+    </g>
+    <!-- 단자전압 E_t : e_d,e_q 피드백선(y=175)에서 분기 -> Excitation System -->
+    <line x1="365" y1="175" x2="365" y2="200" marker-end="url(#arr)"/>
+    <text x="380" y="192" class="sig">E_t</text>
+    <!-- excitation -> conversion : E_FD -->
+    <line x1="300" y1="225" x2="160" y2="225" marker-end="url(#arr)"/>
+    <text x="225" y="218" class="sig">E_FD</text>
+    <!-- conversion -> gen : e_fd -->
+    <line x1="110" y1="200" x2="110" y2="118" />
+    <line x1="110" y1="118" x2="170" y2="118" marker-end="url(#arr)"/>
+    <text x="120" y="108" class="sig">e_fd</text>
+  </svg>
+  </div>
+  <p class="hint">실행 시 활성 블록(고장 상태에 따라 Network)과 신호가 강조됩니다.</p>
+</section>
+
+<div class="layout">
+  <!-- ============ 좌측 컨트롤 ============ -->
+  <aside class="controls panel">
+    <h2>파라미터</h2>
+
+    <div class="presets">
+      <label>시나리오 프리셋</label>
+      <select id="preset">
+        <option value="base">Base Case (고장 없음)</option>
+        <option value="fault" selected>고장 35cycle (안정)</option>
+        <option value="tm">시나리오1: Tm +30% step</option>
+        <option value="efd">시나리오2: Efd +30% step</option>
+        <option value="lowH">시나리오3: 저관성 H=0.5</option>
+        <option value="lowKD">시나리오4: 저댐핑 KD=0.5</option>
+        <option value="critical">시나리오5: 임계제거 (장시간고장)</option>
+        <option value="unstable">불안정 예시 (가혹고장)</option>
+        <option value="avr">여자기(AVR) ON</option>
+      </select>
+    </div>
+
+    <fieldset>
+      <legend>동기기</legend>
+      <div class="grid2">
+        <label>H (관성)<input type="number" step="0.1" id="H"></label>
+        <label>KD (댐핑)<input type="number" step="0.1" id="KD"></label>
+        <label>Lad=x_ad<input type="number" step="0.01" id="Lad"></label>
+        <label>Laq=x_aq<input type="number" step="0.01" id="Laq"></label>
+        <label>Ll (누설)<input type="number" step="0.01" id="Ll"></label>
+        <label>Ra<input type="number" step="0.001" id="Ra"></label>
+        <label>Rfd<input type="number" step="0.0001" id="Rfd"></label>
+        <label>Lfd<input type="number" step="0.01" id="Lfd"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>운전점 / 송전선</legend>
+      <div class="grid2">
+        <label>Pg<input type="number" step="0.01" id="Pg"></label>
+        <label>Qg<input type="number" step="0.01" id="Qg"></label>
+        <label>Et<input type="number" step="0.01" id="Et"></label>
+        <label>β(deg)<input type="number" step="0.01" id="Beta_deg"></label>
+        <label>Rt1<input type="number" step="0.01" id="Rt1"></label>
+        <label>Xt1<input type="number" step="0.01" id="Xt1"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>고장(Fault)</legend>
+      <label class="chk"><input type="checkbox" id="fault_on"> 고장 인가</label>
+      <div class="grid2">
+        <label>발생시각(s)<input type="number" step="0.1" id="fault_start"></label>
+        <label>지속(cycle)<input type="number" step="1" id="fault_cycles"></label>
+        <label>위치 a<input type="number" step="0.1" id="a"></label>
+        <label>Tm step %<input type="number" step="1" id="tm_step_pct"></label>
+        <label>Efd step %<input type="number" step="1" id="efd_step_pct"></label>
+      </div>
+      <p class="hint">a: 선로를 a로 보고 1/a 지점 지락. a=2는 중앙, a가 클수록 발전기측(가혹).</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>여자시스템 / 시뮬레이션</legend>
+      <label class="chk"><input type="checkbox" id="exciter_on"> AVR(여자기) 사용</label>
+      <div class="grid2">
+        <label>KA<input type="number" step="1" id="KA"></label>
+        <label>TA<input type="number" step="0.01" id="TA"></label>
+        <label>총시간(s)<input type="number" step="1" id="sec"></label>
+      </div>
+    </fieldset>
+
+    <button id="run">▶ 시뮬레이션 실행</button>
+    <div id="diag" class="diag"></div>
+  </aside>
+
+  <!-- ============ 우측 그래프 ============ -->
+  <main class="charts panel">
+    <h2>시간영역 응답</h2>
+    <div class="chart-grid">
+      <div class="chart-box"><canvas id="c_delta"></canvas></div>
+      <div class="chart-box"><canvas id="c_omega"></canvas></div>
+      <div class="chart-box"><canvas id="c_Te"></canvas></div>
+      <div class="chart-box"><canvas id="c_Et"></canvas></div>
+      <div class="chart-box"><canvas id="c_P"></canvas></div>
+      <div class="chart-box"><canvas id="c_Q"></canvas></div>
+    </div>
+  </main>
+</div>
+
+<footer>전력시스템 모델링 · 동기발전기 상세모델(6-전기상태 + 2-기계상태) · RK4 · Ts=1/3840 s</footer>
+
+<script>const DEFAULTS = {{ defaults|tojson }};</script>
+<script src="/static/app.js"></script>
+</body>
+</html>
