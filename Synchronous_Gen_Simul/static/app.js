@@ -18,17 +18,17 @@ function readForm(){
 }
 
 const TITLES={Delta:'Delta (deg)',W:'W (pu)',Te:'Te (pu)',Et:'Et (pu)',P:'P (pu)',Q:'Q (pu)'};
-const COLORS={Delta:'#3ea6ff',W:'#2ecc71',Te:'#ffb020',Et:'#ff7ab6',P:'#9b8cff',Q:'#46d6d6'};
+const COLORS={Delta:'#1f6fd0',W:'#0f8a4d',Te:'#c07000',Et:'#c53b78',P:'#6144c4',Q:'#0b8b93'};
 const charts={};
 function makeChart(id,key){
   return new Chart(document.getElementById(id).getContext('2d'),{
     type:'line',
     data:{datasets:[{label:TITLES[key],data:[],borderColor:COLORS[key],borderWidth:1.6,pointRadius:0}]},
     options:{animation:false,responsive:true,maintainAspectRatio:false,parsing:false,normalized:true,
-      scales:{x:{type:'linear',title:{display:true,text:'time (sec)',color:'#9fb0c0'},
-        ticks:{color:'#7f93a8'},grid:{color:'#1c2735'}},
-        y:{ticks:{color:'#7f93a8'},grid:{color:'#1c2735'}}},
-      plugins:{legend:{labels:{color:'#cfe0f0',boxWidth:12}}}}});
+      scales:{x:{type:'linear',title:{display:true,text:'time (sec)',color:'#5c6b7a'},
+        ticks:{color:'#5c6b7a'},grid:{color:'#e6ecf3'}},
+        y:{ticks:{color:'#5c6b7a'},grid:{color:'#e6ecf3'}}},
+      plugins:{legend:{labels:{color:'#17222e',boxWidth:12}}}}});
 }
 function initCharts(){['Delta','W','Te','Et','P','Q'].forEach(k=>charts[k]=makeChart('c_'+k,k));}
 function updateCharts(s){

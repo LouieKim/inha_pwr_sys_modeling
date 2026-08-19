@@ -2,7 +2,7 @@
 """
 One Infinite Bus Simulation - Flask 웹앱
 '시뮬레이션코드.txt' 1:1 포팅 엔진(smib.py)을 인터랙티브하게 실행한다.
-실행:  python app.py  ->  http://127.0.0.1:5000
+실행:  python app.py  ->  http://127.0.0.1:9002
 """
 import math
 from flask import Flask, render_template, request, jsonify

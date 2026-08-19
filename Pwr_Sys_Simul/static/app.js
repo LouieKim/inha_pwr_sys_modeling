@@ -37,8 +37,8 @@ function applyPreset(name){
 }
 
 // ---------- Chart.js 설정 ----------
-const COLORS = {delta:'#3ea6ff', omega:'#2ecc71', Te:'#ffb020',
-  Et:'#ff7ab6', P:'#9b8cff', Q:'#46d6d6'};
+const COLORS = {delta:'#1f6fd0', omega:'#0f8a4d', Te:'#c07000',
+  Et:'#c53b78', P:'#6144c4', Q:'#0b8b93'};
 const TITLES = {delta:'δ  로터각 (deg)', omega:'ω  각속도 (p.u.)',
   Te:'Te  전기토크 (p.u.)', Et:'Et  단자전압 (p.u.)',
   P:'P  유효전력 (p.u.)', Q:'Q  무효전력 (p.u.)'};
@@ -54,11 +54,11 @@ function makeChart(canvasId, key){
       animation:false, responsive:true, maintainAspectRatio:false,
       parsing:false, normalized:true,
       scales:{
-        x:{type:'linear', title:{display:true,text:'time (s)',color:'#9fb0c0'},
-           ticks:{color:'#7f93a8'}, grid:{color:'#1c2735'}},
-        y:{ticks:{color:'#7f93a8'}, grid:{color:'#1c2735'}}
+        x:{type:'linear', title:{display:true,text:'time (s)',color:'#5c6b7a'},
+           ticks:{color:'#5c6b7a'}, grid:{color:'#e6ecf3'}},
+        y:{ticks:{color:'#5c6b7a'}, grid:{color:'#e6ecf3'}}
       },
-      plugins:{legend:{labels:{color:'#cfe0f0',boxWidth:12}}}
+      plugins:{legend:{labels:{color:'#17222e',boxWidth:12}}}
     }
   });
 }

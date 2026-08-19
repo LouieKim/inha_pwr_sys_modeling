@@ -2,7 +2,7 @@
 """
 동기발전기 1기 무한모선 과도안정도 동적 시뮬레이션 - Flask 웹앱
 ================================================================
-실행:  python app.py   ->  http://127.0.0.1:5000
+실행:  python app.py   ->  http://127.0.0.1:9001
 """
 from flask import Flask, render_template, request, jsonify
 from simulation import run_simulation, default_params

@@ -1,37 +1,52 @@
-:root{--bg:#0f1620;--panel:#16202c;--line:#2c3a4c;--txt:#e6edf3;--muted:#9fb0c0;
-  --accent:#3ea6ff;--good:#2ecc71;--bad:#ff5a5a}
+:root{
+  color-scheme:light;
+  --bg:#f2f5f9; --panel:#ffffff; --panel2:#f7f9fc;
+  --line:#d6dee8; --line-soft:#e7edf4;
+  --txt:#17222e; --muted:#5c6b7a;
+  --accent:#1668c4; --accent-hover:#1257a6;
+  --good:#12804a; --bad:#c02626;
+  --field:#ffffff;
+  --shadow:0 1px 2px rgba(16,32,53,.06), 0 2px 8px rgba(16,32,53,.05);
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",system-ui,"Malgun Gothic",sans-serif;
-  background:var(--bg);color:var(--txt);font-size:14px}
+  background:var(--bg);color:var(--txt);font-size:14px;-webkit-font-smoothing:antialiased}
 header{display:flex;align-items:center;justify-content:space-between;
-  padding:14px 22px;background:linear-gradient(90deg,#16202c,#1b2940);
+  padding:14px 22px;background:linear-gradient(90deg,#ffffff,#eaf2fc);
   border-bottom:1px solid var(--line)}
 header h1{font-size:18px;margin:0;font-weight:600}
 header h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
-.badge{padding:6px 14px;border-radius:20px;background:#26384c;font-weight:600;font-size:13px}
-.badge.run{background:#234a6b;color:#cfe8ff}
-.badge.stable{background:#1f4d36;color:#8ff0b6}
-.badge.unstable{background:#5a2330;color:#ffb3b3}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
-.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;margin:16px 22px}
+.badge{padding:6px 14px;border-radius:20px;background:#e8edf4;color:#3d4b5a;
+  border:1px solid var(--line);font-weight:600;font-size:13px}
+.badge.run{background:#e3eefb;color:#14549f;border-color:#bcd6f2}
+.badge.stable{background:#e2f5ea;color:#0f6b3f;border-color:#b6e3c9}
+.badge.unstable{background:#fde8e8;color:#a51f1f;border-color:#f5c2c2}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;margin:16px 22px;align-items:start}
 .controls{padding:14px 16px}
 .controls h2,.charts h2{margin:0 0 12px;font-size:15px;color:var(--accent)}
-fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:10px 12px}
-legend{color:var(--accent);font-size:12px;padding:0 6px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:10px 12px;
+  background:var(--panel2)}
+legend{color:var(--accent);font-size:12px;padding:0 6px;font-weight:600}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);gap:3px}
 label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--txt);font-size:13px;margin-bottom:8px}
-input[type=number]{background:#0d141d;border:1px solid var(--line);color:var(--txt);
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+input[type=number]{background:var(--field);border:1px solid var(--line);color:var(--txt);
   border-radius:6px;padding:6px 8px;font-size:13px;width:100%}
-input[type=number]:focus{outline:none;border-color:var(--accent)}
+input[type=number]:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(22,104,196,.15)}
+.hint{color:var(--muted);font-size:11.5px;margin:8px 0 0}
 #run{width:100%;padding:11px;border:none;border-radius:8px;background:var(--accent);
-  color:#04121f;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px}
-#run:hover{background:#5bb6ff}
-#run:disabled{opacity:.5;cursor:wait}
-.diag{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.7;
-  background:#0d141d;border-radius:8px;padding:10px;white-space:pre-wrap}
+  color:#ffffff;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;
+  box-shadow:0 1px 2px rgba(16,32,53,.18)}
+#run:hover{background:var(--accent-hover)}
+#run:disabled{opacity:.55;cursor:wait}
+.diag{margin-top:12px;font-size:11.5px;color:#3d4b5a;line-height:1.7;
+  background:var(--panel2);border:1px solid var(--line-soft);
+  border-radius:8px;padding:10px;white-space:pre-wrap}
 .charts{padding:14px 16px}
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.chart-box{background:#0c1219;border-radius:8px;padding:8px;height:230px}
+.chart-box{background:#ffffff;border:1px solid var(--line-soft);border-radius:8px;padding:8px;height:230px}
 footer{color:var(--muted);font-size:11px;text-align:center;padding:14px}
 @media(max-width:1000px){.layout{grid-template-columns:1fr}.chart-grid{grid-template-columns:1fr}}
